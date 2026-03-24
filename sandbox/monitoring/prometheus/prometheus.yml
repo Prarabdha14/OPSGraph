@@ -1,0 +1,15 @@
+global:
+  scrape_interval: 5s # Check services every 5 seconds
+
+scrape_configs:
+  - job_name: 'api-service'
+    static_configs:
+      - targets: ['api-service:8000']
+
+  - job_name: 'auth-service'
+    static_configs:
+      - targets: ['auth-service:8001']
+
+  - job_name: 'worker-service'
+    static_configs:
+      - targets: ['worker-service:8002']

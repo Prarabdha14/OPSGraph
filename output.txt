@@ -1,0 +1,85 @@
+/Users/prarabdhapandey/Downloads/OPSGRaph/agent/tools/rag_tool.py:16: LangChainDeprecationWarning: The class `HuggingFaceEmbeddings` was deprecated in LangChain 0.2.2 and will be removed in 1.0. An updated version of the class exists in the langchain-huggingface package and should be used instead. To use it run `pip install -U langchain-huggingface` and import as `from langchain_huggingface import HuggingFaceEmbeddings`.
+  embeddings = HuggingFaceEmbeddings(model_name="all-MiniLM-L6-v2")
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+Loading weights:   0%|          | 0/103 [00:00<?, ?it/s]Loading weights: 100%|██████████| 103/103 [00:00<00:00, 7822.64it/s]
+[1mBertModel LOAD REPORT[0m from: sentence-transformers/all-MiniLM-L6-v2
+Key                     | Status     |  | 
+------------------------+------------+--+-
+embeddings.position_ids | UNEXPECTED |  | 
+
+[3mNotes:
+- UNEXPECTED[3m	:can be ignored when loading from different task/architecture; not ok if you expect identical arch.[0m
+OpsGraph Interactive SRE: Investigating & Stabilizing...
+
+[DEBUG] INCOMING TOOL CALLS: [{'name': 'query_prometheus', 'args': {'query': 'process_resident_memory_bytes{job="worker-service"}'}, 'id': 'oaZJD6WK4', 'type': 'tool_call'}, {'name': 'query_loki', 'args': {'query': '{service="auth-service"} |= "latency_spike" | json | latency >= 2.0', 'limit': 30}, 'id': 'HP3Y2XFQC', 'type': 'tool_call'}, {'name': 'search_knowledge_base', 'args': {'query': 'High Memory Usage in worker-service AND latency spikes in auth-service'}, 'id': 'Ojq6oO6fy', 'type': 'tool_call'}]
+[DEBUG] Executing tool: query_prometheus...
+[DEBUG] Tool query_prometheus finished.
+[DEBUG] Executing tool: query_loki...
+[DEBUG] Tool query_loki finished.
+[DEBUG] Executing tool: search_knowledge_base...
+[DEBUG] Tool search_knowledge_base finished.
+[DEBUG] All tools executed. Returning responses.
+Traceback (most recent call last):
+  File "/Users/prarabdhapandey/Downloads/OPSGRaph/main.py", line 62, in <module>
+    run_investigation()
+    ~~~~~~~~~~~~~~~~~^^
+  File "/Users/prarabdhapandey/Downloads/OPSGRaph/main.py", line 22, in run_investigation
+    final_output = sre_agent.invoke(initial_state, config=config)
+  File "/Users/prarabdhapandey/Downloads/OPSGRaph/venv/lib/python3.13/site-packages/langgraph/pregel/__init__.py", line 1281, in invoke
+    for chunk in self.stream(
+                 ~~~~~~~~~~~^
+        input,
+        ^^^^^^
+    ...<6 lines>...
+        **kwargs,
+        ^^^^^^^^^
+    ):
+    ^
+  File "/Users/prarabdhapandey/Downloads/OPSGRaph/venv/lib/python3.13/site-packages/langgraph/pregel/__init__.py", line 871, in stream
+    with SyncPregelLoop(
+         ~~~~~~~~~~~~~~^
+        input, config=config, checkpointer=checkpointer, graph=self
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ) as loop:
+    ^
+  File "/Users/prarabdhapandey/Downloads/OPSGRaph/venv/lib/python3.13/site-packages/langgraph/pregel/loop.py", line 435, in __exit__
+    return self.stack.__exit__(exc_type, exc_value, traceback)
+           ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/contextlib.py", line 619, in __exit__
+    raise exc
+  File "/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/contextlib.py", line 604, in __exit__
+    if cb(*exc_details):
+       ~~^^^^^^^^^^^^^^
+  File "/Users/prarabdhapandey/Downloads/OPSGRaph/venv/lib/python3.13/site-packages/langgraph/pregel/executor.py", line 93, in __exit__
+    task.result()
+    ~~~~~~~~~~~^^
+  File "/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/concurrent/futures/_base.py", line 449, in result
+    return self.__get_result()
+           ~~~~~~~~~~~~~~~~~^^
+  File "/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/concurrent/futures/_base.py", line 401, in __get_result
+    raise self._exception
+  File "/Users/prarabdhapandey/Downloads/OPSGRaph/venv/lib/python3.13/site-packages/langgraph/pregel/loop.py", line 390, in _checkpointer_put_after_previous
+    prev.result()
+    ~~~~~~~~~~~^^
+  File "/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/concurrent/futures/_base.py", line 449, in result
+    return self.__get_result()
+           ~~~~~~~~~~~~~~~~~^^
+  File "/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/concurrent/futures/_base.py", line 401, in __get_result
+    raise self._exception
+  File "/Users/prarabdhapandey/Downloads/OPSGRaph/venv/lib/python3.13/site-packages/langgraph/pregel/executor.py", line 60, in done
+    task.result()
+    ~~~~~~~~~~~^^
+  File "/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/concurrent/futures/_base.py", line 449, in result
+    return self.__get_result()
+           ~~~~~~~~~~~~~~~~~^^
+  File "/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/concurrent/futures/_base.py", line 401, in __get_result
+    raise self._exception
+  File "/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/concurrent/futures/thread.py", line 59, in run
+    result = self.fn(*self.args, **self.kwargs)
+  File "/Users/prarabdhapandey/Downloads/OPSGRaph/venv/lib/python3.13/site-packages/langgraph/pregel/loop.py", line 392, in _checkpointer_put_after_previous
+    self.checkpointer.put(config, checkpoint, metadata)
+    ~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/prarabdhapandey/Downloads/OPSGRaph/venv/lib/python3.13/site-packages/langgraph/checkpoint/memory/__init__.py", line 326, in put
+    checkpoint_ns = config["configurable"]["checkpoint_ns"]
+                    ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+KeyError: 'checkpoint_ns'

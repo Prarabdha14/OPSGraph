@@ -1,0 +1,89 @@
+services:
+  # --- Core Services ---
+  api-service:
+    build: ./services/api-service
+    ports:
+      - "8000:8000"
+    environment:
+      - PORT=8000
+      - AUTH_SERVICE_URL=http://auth-service:8001
+      - WORKER_SERVICE_URL=http://worker-service:8002
+    depends_on:
+      - auth-service
+      - worker-service
+    networks:
+      - opsgraph-net
+    logging:
+      driver: "json-file"
+      options:
+        tag: "{{.Name}}"
+
+  auth-service:
+    build: ./services/auth-service
+    ports:
+      - "8001:8001"
+    environment:
+      - PORT=8001
+    networks:
+      - opsgraph-net
+    logging:
+      driver: "json-file"
+      options:
+        tag: "{{.Name}}"
+
+  worker-service:
+    build: ./services/worker-service
+    ports:
+      - "8002:8002"
+    environment:
+      - PORT=8002
+    networks:
+      - opsgraph-net
+    logging:
+      driver: "json-file"
+      options:
+        tag: "{{.Name}}"
+
+  # --- Monitoring Stack (The "Eyes") ---
+  prometheus:
+    image: prom/prometheus:latest
+    volumes:
+      - ./monitoring/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml
+    ports:
+      - "9090:9090"
+    networks:
+      - opsgraph-net
+
+  loki:
+    image: grafana/loki:latest
+    volumes:
+      - ./monitoring/loki/loki-config.yml:/etc/loki/local-config.yaml
+    command: -config.file=/etc/loki/local-config.yaml
+    ports:
+      - "3100:3100"
+    networks:
+      - opsgraph-net
+
+  promtail:
+    image: grafana/promtail:latest
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+      - ./monitoring/promtail/promtail-config.yml:/etc/promtail/config.yml
+    command: -config.file=/etc/promtail/config.yml
+    networks:
+      - opsgraph-net
+
+  grafana:
+    image: grafana/grafana:latest
+    volumes:
+      - ./monitoring/grafana:/var/lib/grafana
+    ports:
+      - "3000:3000"
+    environment:
+      - GF_SECURITY_ADMIN_PASSWORD=admin
+    networks:
+      - opsgraph-net
+
+networks:
+  opsgraph-net:
+    driver: bridge
